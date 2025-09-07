@@ -1,0 +1,335 @@
+# Corporate Insolvency Management System
+A comprehensive smart contract system for managing corporate insolvency proceedings, stakeholder coordination, asset liquidation, and legal process tracking on the Stacks blockchain.
+## Overview
+This Clarity smart contract provides transparent, immutable record-keeping for bankruptcy cases, creditor claims management, and automated workflow coordination. It enables multiple stakeholders to participate in corporate insolvency proceedings with full transparency and accountability.
+## Features
+### Core Functionality
+- **Case Management**: Create and track corporate insolvency cases
+- **Stakeholder Registration**: Register and manage various stakeholders in proceedings
+- **Claims Processing**: Submit, verify, and prioritize creditor claims
+- **Asset Management**: Catalog and track asset liquidation
+- **Legal Proceedings**: Schedule and manage court proceedings
+- **Administrative Controls**: System-wide operational management
+
+### Security Features
+- Role-based access control
+- Input validation for all user data
+- Emergency system suspension capabilities
+- Comprehensive error handling
+
+## Contract Architecture
+### Data Structures
+1. **Corporate Insolvency Cases** (`corporate-insolvency-cases`)
+   - Case details, debt amounts, asset valuations
+   - Status tracking and administrative information
+
+2. **Stakeholder Registry** (`registered-case-stakeholders`)
+   - Participant roles and contact information
+   - Active status and registration timestamps
+
+3. **Creditor Claims** (`submitted-creditor-claims`)
+   - Claim amounts, verification status, and priority levels
+   - Supporting documentation references
+
+4. **Asset Inventory** (`catalogued-asset-inventory`)
+   - Asset descriptions, valuations, and liquidation status
+   - Custodian assignments and sale proceeds
+
+5. **Legal Proceedings** (`scheduled-legal-proceedings`)
+   - Proceeding types, schedules, and completion status
+   - Duration estimates and responsible parties
+
+### Constants and Enumerations
+#### Case Status Types
+- `case-status-newly-filed` (0)
+- `case-status-under-review` (1)
+- `case-status-proceedings-active` (2)
+- `case-status-successfully-resolved` (3)
+- `case-status-case-dismissed` (4)
+- `case-status-administrative-closure` (5)
+
+#### Stakeholder Categories
+- `stakeholder-category-corporate-debtor` (0)
+- `stakeholder-category-secured-creditor` (1)
+- `stakeholder-category-appointed-trustee` (2)
+- `stakeholder-category-legal-representative` (3)
+- `stakeholder-category-judicial-authority` (4)
+- `stakeholder-category-unsecured-creditor` (5)
+
+#### Priority Levels
+- `priority-level-administrative-expenses` (1)
+- `priority-level-secured-claims` (2)
+- `priority-level-unsecured-priority` (3)
+- `priority-level-general-unsecured` (4)
+- `priority-level-subordinated` (5)
+
+## API Reference
+### Public Functions
+#### Case Management
+
+##### `initiate-corporate-insolvency-case`
+Creates a new insolvency case.
+
+**Parameters:**
+- `debtor-corporation`: Principal address of the debtor entity
+- `total-debt-amount`: Total outstanding debt (must be ≥ 1000)
+- `total-asset-amount`: Total asset valuation
+- `case-type-description`: Case type (max 50 chars)
+- `comprehensive-description`: Detailed description (max 500 chars)
+
+**Returns:** Case identifier (uint)
+
+**Example:**
+```clarity
+(contract-call? .insolvency-system initiate-corporate-insolvency-case
+  'SP1234...
+  u50000
+  u75000
+  "Chapter 11 Reorganization"
+  "Manufacturing company seeking reorganization due to market downturn")
+```
+
+##### `update-insolvency-case-status`
+Updates the status of an existing case.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `updated-status`: New status code (0-5)
+
+**Access:** Case administrator, contract administrator, or authorized stakeholder
+#### Stakeholder Management
+
+##### `register-case-stakeholder-participation`
+Registers a new stakeholder in a case.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `stakeholder-address`: Principal address
+- `stakeholder-category`: Category code (0-5)
+- `contact-details`: Contact information (max 200 chars)
+
+**Example:**
+```clarity
+(contract-call? .insolvency-system register-case-stakeholder-participation
+  u1
+  'SP5678...
+  u1
+  "creditor@email.com, 555-1234")
+```
+
+#### Claims Processing
+##### `submit-creditor-financial-claim`
+Submits a financial claim against a case.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `claimed-amount`: Amount claimed
+- `priority-classification`: Priority level (1-5)
+- `documentation-reference`: Supporting docs (max 300 chars)
+
+**Note:** Automatically registers submitter as unsecured creditor if not already registered.
+
+##### `verify-submitted-creditor-claim`
+Verifies a creditor's claim.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `creditor-address`: Creditor's principal address
+
+**Access:** Contract administrator or authorized stakeholder
+#### Asset Management
+
+##### `catalog-corporate-asset`
+Adds an asset to the case inventory.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `asset-type-classification`: Asset type (max 100 chars)
+- `detailed-asset-description`: Description (max 300 chars)
+- `professional-valuation`: Asset value
+
+**Access:** Authorized stakeholders only
+**Returns:** Asset identifier (uint)
+
+##### `execute-asset-liquidation`
+Records the liquidation of an asset.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `asset-identifier`: Asset ID
+- `final-sale-proceeds`: Actual sale amount
+
+**Access:** Authorized stakeholders only
+#### Legal Proceedings
+
+##### `schedule-legal-proceeding`
+Schedules a legal proceeding.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `proceeding-classification`: Type (max 100 chars)
+- `comprehensive-description`: Description (max 500 chars)
+- `scheduled-block-height`: When scheduled
+- `estimated-duration`: Duration in blocks
+
+**Returns:** Proceeding identifier (uint)
+
+##### `finalize-legal-proceeding`
+Marks a proceeding as completed.
+
+**Parameters:**
+- `case-identifier`: Case ID
+- `proceeding-identifier`: Proceeding ID
+
+### Read-Only Functions
+#### Data Retrieval
+##### `retrieve-insolvency-case-details`
+Gets case information.
+```clarity
+(contract-call? .insolvency-system retrieve-insolvency-case-details u1)
+```
+
+##### `retrieve-stakeholder-registration-details`
+Gets stakeholder information.
+```clarity
+(contract-call? .insolvency-system retrieve-stakeholder-registration-details u1 'SP1234...)
+```
+
+##### `retrieve-creditor-claim-information`
+Gets claim details.
+```clarity
+(contract-call? .insolvency-system retrieve-creditor-claim-information u1 'SP1234...)
+```
+
+##### `retrieve-asset-inventory-details`
+Gets asset information.
+```clarity
+(contract-call? .insolvency-system retrieve-asset-inventory-details u1 u1)
+```
+
+##### `retrieve-legal-proceeding-information`
+Gets proceeding details.
+```clarity
+(contract-call? .insolvency-system retrieve-legal-proceeding-information u1 u1)
+```
+#### System Information
+##### `get-total-system-statistics`
+Returns system-wide statistics.
+```clarity
+{
+  total-cases-registered: u5,
+  total-assets-liquidated: u12,
+  next-case-id: u6,
+  system-active: true
+}
+```
+
+##### `verify-stakeholder-participation`
+Checks if an address is an authorized stakeholder.
+```clarity
+(contract-call? .insolvency-system verify-stakeholder-participation u1 'SP1234...)
+```
+### Administrative Functions
+##### `toggle-system-operational-status`
+Enables/disables the contract system.
+**Access:** Contract administrator only
+
+##### `deactivate-stakeholder-participation`
+Deactivates a stakeholder.
+**Access:** Contract administrator only
+
+##### `transfer-case-administration`
+Transfers case administration rights.
+**Access:** Contract administrator or current case administrator
+
+## Error Codes
+| Code | Constant | Description |
+|------|----------|-------------|
+| 100 | `ERR-UNAUTHORIZED-ACCESS` | Insufficient permissions |
+| 101 | `ERR-INSOLVENCY-CASE-NOT-FOUND` | Case doesn't exist |
+| 102 | `ERR-INVALID-CASE-STATUS` | Invalid status transition |
+| 103 | `ERR-STAKEHOLDER-ALREADY-REGISTERED` | Duplicate stakeholder |
+| 104 | `ERR-INVALID-MONETARY-AMOUNT` | Invalid amount value |
+| 105 | `ERR-DUPLICATE-CASE-REGISTRATION` | Case already exists |
+| 106 | `ERR-INVALID-STAKEHOLDER-CATEGORY` | Invalid category |
+| 107 | `ERR-INSUFFICIENT-BALANCE` | Insufficient funds |
+| 108 | `ERR-INACTIVE-INSOLVENCY-CASE` | Case is inactive |
+| 109 | `ERR-ASSET-NOT-FOUND` | Asset doesn't exist |
+| 110 | `ERR-PROCEEDING-NOT-FOUND` | Proceeding doesn't exist |
+| 111 | `ERR-CLAIM-ALREADY-EXISTS` | Duplicate claim |
+| 112 | `ERR-CONTRACT-SUSPENDED` | Contract is suspended |
+| 113 | `ERR-INVALID-PRINCIPAL` | Invalid address |
+| 114 | `ERR-INVALID-STRING-INPUT` | Invalid string input |
+| 115 | `ERR-INVALID-PRIORITY-LEVEL` | Invalid priority |
+
+## Deployment
+### Prerequisites
+- Stacks blockchain node
+- Clarinet CLI tool
+- Stacks wallet for deployment
+
+### Steps
+1. **Clone and Setup**
+   ```bash
+   git clone <repository>
+   cd corporate-insolvency-system
+   npm install
+   ```
+
+2. **Testing**
+   ```bash
+   clarinet test
+   ```
+
+3. **Deployment**
+   ```bash
+   clarinet deploy --testnet
+   ```
+
+## Usage Examples
+### Complete Workflow Example
+
+```clarity
+;; 1. Initiate case
+(contract-call? .insolvency-system initiate-corporate-insolvency-case
+  'SP1234... ;; debtor
+  u100000    ;; debt
+  u150000    ;; assets
+  "Chapter 11"
+  "Retail chain seeking reorganization")
+
+;; 2. Register creditor
+(contract-call? .insolvency-system register-case-stakeholder-participation
+  u1         ;; case-id
+  'SP5678... ;; creditor
+  u1         ;; secured creditor
+  "Bank of Example, loans@bank.com")
+
+;; 3. Submit claim
+(contract-call? .insolvency-system submit-creditor-financial-claim
+  u1      ;; case-id
+  u50000  ;; claimed amount
+  u2      ;; secured claims priority
+  "Loan agreement #LA-2023-001, collateral: equipment")
+
+;; 4. Catalog asset
+(contract-call? .insolvency-system catalog-corporate-asset
+  u1         ;; case-id
+  "Equipment"
+  "Manufacturing equipment, 5 years old"
+  u75000)    ;; valuation
+
+;; 5. Schedule proceeding
+(contract-call? .insolvency-system schedule-legal-proceeding
+  u1           ;; case-id
+  "Asset Sale Hearing"
+  "Court approval for equipment liquidation"
+  u100000      ;; future block
+  u1000)       ;; duration
+```
+## Security Considerations
+1. **Access Control**: Functions are protected by role-based permissions
+2. **Input Validation**: All inputs are validated before processing
+3. **State Consistency**: Contract state is maintained consistently
+4. **Emergency Controls**: Administrative override capabilities exist
+5. **Audit Trail**: All actions are permanently recorded on-chain
